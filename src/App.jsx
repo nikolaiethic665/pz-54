@@ -25,17 +25,40 @@ export default function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [query, setQuery] = useState("");
+  const [onlyActive, setOnlyActive] = useState(false);
+  const [error, setError] = useState("");
 
-  // TODO 1: проверка полей и добавление нового клиента
   const handleAdd = (event) => {
     event.preventDefault();
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    if (!trimmedName || !trimmedEmail) {
+      setError("Укажите имя и email.");
+      return;
+    }
+    const client = {
+      id: crypto.randomUUID(),
+      name: trimmedName,
+      email: trimmedEmail,
+      active: true,
+    };
+    setClients((current) => [...current, client]);
+    setName("");
+    setEmail("");
+    setError("");
   };
-  // TODO 2: удаление клиента по id через filter
-  const handleRemove = (id) => {};
-  // TODO 3: изменение статуса через map и новый объект
-  const toggleStatus = (id) => {};
-  // TODO 4: поиск по имени через filter и includes
-  const visibleClients = clients;
+  const handleRemove = (id) => {
+    setClients((current) => current.filter((client) => client.id !== id));
+  };
+  const toggleStatus = (id) => {
+    setClients((current) => current.map((client) =>
+      client.id === id ? { ...client, active: !client.active } : client
+    ));
+  };
+  const searchTerm = query.trim().toLowerCase();
+  const visibleClients = clients.filter((client) =>
+    client.name.toLowerCase().includes(searchTerm) && (!onlyActive || client.active)
+  );
 
   return (
     <main className="shell">
@@ -68,6 +91,7 @@ export default function App() {
           </div>
           <button type="submit">Добавить</button>
         </form>
+        {error && <p role="alert">{error}</p>}
         <div className="toolbar" style={{ marginTop: 26 }}>
           <div className="field" style={{ flex: 1, minWidth: 220 }}>
             <label htmlFor="search">Поиск по имени</label>
@@ -78,6 +102,14 @@ export default function App() {
               placeholder="Начните вводить имя"
             />
           </div>
+          <label>
+            <input
+              type="checkbox"
+              checked={onlyActive}
+              onChange={(event) => setOnlyActive(event.target.checked)}
+            />
+            {" "}Только активные
+          </label>
           <span className="pill">Всего клиентов: {clients.length}</span>
         </div>
         <div aria-live="polite">
